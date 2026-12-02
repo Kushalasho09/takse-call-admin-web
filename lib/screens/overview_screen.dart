@@ -15,82 +15,111 @@ class OverviewScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
+        final activeLicenses = state.organizations
+            .where((o) => o.status == OrgStatus.active)
+            .fold<int>(0, (sum, o) => sum + o.employeeLimit);
+
+        final now = DateTime.now();
+        final syncIssueDevices = state.devices.where((d) {
+          final hoursSinceSync = now.difference(d.lastSyncAt).inHours;
+          return d.status == DeviceStatus.offline || hoursSinceSync >= 24;
+        }).toList();
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Page Header with Live Indicator
+              // Page Header (Blueprint + ui-unslop)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            'Platform Command Center',
-                            style: GoogleFonts.outfit(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: AdminColors.textPrimary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'Dashboard',
+                              style: GoogleFonts.outfit(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w600,
+                                color: AdminColors.textPrimary,
+                                letterSpacing: -0.3,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AdminColors.successSubtle,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AdminColors.success.withValues(alpha: 0.4)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: const BoxDecoration(
-                                    color: AdminColors.success,
-                                    shape: BoxShape.circle,
+                            /* NOT NEEDED PER CLIENT BLUEPRINT (kept commented)
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AdminColors.successSubtle,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: AdminColors.success.withValues(alpha: 0.4)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: const BoxDecoration(
+                                      color: AdminColors.success,
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Live Node Active',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AdminColors.success,
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Live Node Active',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AdminColors.success,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Global telemetry, department health, and real-time SIM call sync overview.',
-                        style: GoogleFonts.inter(
-                          fontSize: 13,
-                          color: AdminColors.textSecondary,
+                            */
+                          ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          'Overview of partners, businesses, active licenses, revenue, calls, and device sync',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: AdminColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 16),
                   Row(
                     children: [
+                      /* NOT NEEDED PER CLIENT BLUEPRINT: Add Department (kept commented)
                       ElevatedButton.icon(
                         onPressed: () => state.setSection('organizations'),
                         icon: const Icon(Icons.add_business_rounded, size: 16),
                         label: const Text('Add Department'),
+                      ),
+                      */
+                      ElevatedButton.icon(
+                        onPressed: () => state.setSection('organizations'),
+                        icon: const Icon(Icons.add_rounded, size: 16),
+                        label: Text(
+                          'New Business',
+                          style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AdminColors.primary,
                           foregroundColor: Colors.white,
+                          elevation: 0,
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                       ),
                     ],
@@ -99,12 +128,12 @@ class OverviewScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // KPI Stats Cards (Responsive grid with mainAxisExtent)
+              // 6 Blueprint KPI Cards (Click any card -> opens relevant list)
               LayoutBuilder(
                 builder: (context, constraints) {
                   int crossAxisCount = 1;
-                  if (constraints.maxWidth > 1150) {
-                    crossAxisCount = 4;
+                  if (constraints.maxWidth > 1050) {
+                    crossAxisCount = 3;
                   } else if (constraints.maxWidth > 650) {
                     crossAxisCount = 2;
                   }
@@ -115,32 +144,72 @@ class OverviewScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
-                    mainAxisExtent: 142,
+                    mainAxisExtent: 132,
                     children: [
                       _buildMetricCard(
-                        title: 'Total Departments',
+                        title: 'Total Partners',
+                        value: '12',
+                        subtext: 'Static UI • Partners flow pending',
+                        icon: Icons.handshake_outlined,
+                        accentColor: AdminColors.warning,
+                        badgeLabel: 'Static',
+                        isStatic: true,
+                        onTap: () => _showPendingFlowNotice(
+                          context,
+                          'White-label Partners flow (partners collection) will be connected in the next phase.',
+                        ),
+                      ),
+                      _buildMetricCard(
+                        title: 'Total Businesses',
                         value: '${state.totalOrganizations}',
-                        subtext: '${state.activeOrganizations} Active Departments',
-                        icon: Icons.corporate_fare_rounded,
+                        subtext: '${state.activeOrganizations} active businesses',
+                        icon: Icons.business_outlined,
                         accentColor: AdminColors.primary,
-                        growth: state.newOrgsThisWeek > 0 ? '+${state.newOrgsThisWeek} this week' : 'Active units',
+                        badgeLabel: 'Live',
+                        onTap: () => state.setSection('organizations'),
                       ),
                       _buildMetricCard(
-                        title: 'Active Agents / Phones',
-                        value: '${state.totalAgents}',
-                        subtext: '${state.onlineAgentsNow} Online & Syncing Now',
-                        icon: Icons.phone_android_rounded,
+                        title: 'Active Licenses',
+                        value: NumberFormat('#,##0').format(activeLicenses),
+                        subtext: '${state.totalAgents} devices linked',
+                        icon: Icons.badge_outlined,
                         accentColor: AdminColors.accentCyan,
-                        growth: state.newDevicesThisWeek > 0 ? '+${state.newDevicesThisWeek} this week' : '${state.onlineAgentsNow} online',
+                        badgeLabel: 'Live',
+                        onTap: () => state.setSection('organizations'),
                       ),
                       _buildMetricCard(
-                        title: 'Calls Synced Today',
-                        value: NumberFormat('#,###').format(state.totalCallsToday),
-                        subtext: '${state.totalCallsAllTime} Total Synced Calls',
-                        icon: Icons.sync_rounded,
-                        accentColor: AdminColors.success,
-                        growth: '100% cloud sync',
+                        title: "This Month's Revenue",
+                        value: '₹1,48,500',
+                        subtext: 'Static UI • Wallet & billing pending',
+                        icon: Icons.account_balance_wallet_outlined,
+                        accentColor: AdminColors.warning,
+                        badgeLabel: 'Static',
+                        isStatic: true,
+                        onTap: () => _showPendingFlowNotice(
+                          context,
+                          'Wallet & Transactions flow (wallet_txns collection) will be connected in the next phase.',
+                        ),
                       ),
+                      _buildMetricCard(
+                        title: "Today's Total Calls",
+                        value: NumberFormat('#,##0').format(state.totalCallsToday),
+                        subtext: '${NumberFormat('#,##0').format(state.totalCallsAllTime)} total synced',
+                        icon: Icons.call_outlined,
+                        accentColor: AdminColors.success,
+                        badgeLabel: 'Live',
+                        onTap: () => state.setSection('calls'),
+                      ),
+                      _buildMetricCard(
+                        title: 'Sync-Issue Devices',
+                        value: '${syncIssueDevices.length}',
+                        subtext: '${state.totalAgents} total devices',
+                        icon: Icons.sync_problem_outlined,
+                        accentColor: syncIssueDevices.isNotEmpty ? AdminColors.error : AdminColors.success,
+                        badgeLabel: 'Live',
+                        onTap: () => state.setSection('devices'),
+                      ),
+
+                      /* NOT NEEDED PER CLIENT BLUEPRINT (kept commented)
                       _buildMetricCard(
                         title: 'System Uptime & SLA',
                         value: '${state.systemUptime}%',
@@ -149,13 +218,51 @@ class OverviewScreen extends StatelessWidget {
                         accentColor: AdminColors.warning,
                         growth: state.isLiveConnected ? 'Live Stream Active' : 'Connecting...',
                       ),
+                      */
                     ],
                   );
                 },
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
-              // Two columns: Live Call Stream & Organization Quick Status
+              // Blueprint Overview Panels: Businesses (Live) + Sync-Issue Devices (Live) + Partners (Static Preview)
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isWide = constraints.maxWidth > 1000;
+                  return isWide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 6,
+                              child: _buildBusinessesPanel(state),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              flex: 4,
+                              child: Column(
+                                children: [
+                                  _buildSyncIssuesPanel(state, syncIssueDevices),
+                                  const SizedBox(height: 16),
+                                  _buildStaticPartnersPreviewPanel(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          children: [
+                            _buildBusinessesPanel(state),
+                            const SizedBox(height: 16),
+                            _buildSyncIssuesPanel(state, syncIssueDevices),
+                            const SizedBox(height: 16),
+                            _buildStaticPartnersPreviewPanel(),
+                          ],
+                        );
+                },
+              ),
+
+              /* NOT NEEDED PER CLIENT BLUEPRINT: Real-Time Call Stream, Top Departments & Node Telemetry (kept commented)
               LayoutBuilder(
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth > 1000;
@@ -209,22 +316,9 @@ class OverviewScreen extends StatelessWidget {
                                 Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 36),
                                   child: Center(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.stream_rounded, size: 36, color: AdminColors.textTertiary.withValues(alpha: 0.5)),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          'Waiting for live SIM sync...',
-                                          style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AdminColors.textSecondary),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          'Calls made or received on connected Android agent devices will appear here automatically.',
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(fontSize: 11, color: AdminColors.textTertiary),
-                                        ),
-                                      ],
+                                    child: Text(
+                                      'Waiting for live SIM sync...',
+                                      style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AdminColors.textSecondary),
                                     ),
                                   ),
                                 )
@@ -235,14 +329,12 @@ class OverviewScreen extends StatelessWidget {
                         ),
                       ),
                       if (isWide) const SizedBox(width: 20),
-
-                      // Right: Top Organizations & Health
                       if (isWide)
                         Expanded(
                           flex: 4,
                           child: Column(
                             children: [
-                              // Top Orgs
+                              // Top Departments
                               Container(
                                 decoration: BoxDecoration(
                                   color: AdminColors.surface,
@@ -253,39 +345,14 @@ class OverviewScreen extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.leaderboard_rounded, color: AdminColors.accentPurple, size: 20),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          'Top Departments',
-                                          style: GoogleFonts.outfit(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w700,
-                                            color: AdminColors.textPrimary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                    Text('Top Departments', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700, color: AdminColors.textPrimary)),
                                     const SizedBox(height: 16),
-                                    if (state.topOrganizations.isEmpty)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 24),
-                                        child: Center(
-                                          child: Text(
-                                            'No company departments registered yet.',
-                                            style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textTertiary),
-                                          ),
-                                        ),
-                                      )
-                                    else
-                                      ...state.topOrganizations.take(5).map((org) => _buildOrgRankItem(org)),
+                                    ...state.topOrganizations.take(5).map((org) => _buildOrgRankItem(org)),
                                   ],
                                 ),
                               ),
                               const SizedBox(height: 20),
-
-                              // System Health Box
+                              // Node Telemetry
                               Container(
                                 decoration: BoxDecoration(
                                   color: AdminColors.surface,
@@ -296,24 +363,9 @@ class OverviewScreen extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'Node Telemetry',
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: AdminColors.textPrimary,
-                                      ),
-                                    ),
+                                    Text('Node Telemetry', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700, color: AdminColors.textPrimary)),
                                     const SizedBox(height: 14),
                                     _buildTelemetryRow('Android App Releases', 'v2.17.2 Active', AdminColors.success),
-                                    Divider(color: AdminColors.border, height: 20),
-                                    _buildTelemetryRow(
-                                      'Firestore Cloud Sync',
-                                      state.isLiveConnected ? 'Live Active (${state.firestoreSyncCount} syncs)' : 'Connecting...',
-                                      state.isLiveConnected ? AdminColors.success : AdminColors.warning,
-                                    ),
-                                    Divider(color: AdminColors.border, height: 20),
-                                    _buildTelemetryRow('Connected Agents', '${state.onlineAgentsNow} Online / ${state.totalAgents} Registered', AdminColors.info),
                                   ],
                                 ),
                               ),
@@ -324,10 +376,21 @@ class OverviewScreen extends StatelessWidget {
                   );
                 },
               ),
+              */
             ],
           ),
         );
       },
+    );
+  }
+
+  void _showPendingFlowNotice(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AdminColors.surfaceElevated,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -337,211 +400,85 @@ class OverviewScreen extends StatelessWidget {
     required String subtext,
     required IconData icon,
     required Color accentColor,
-    required String growth,
+    required String badgeLabel,
+    bool isStatic = false,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AdminColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AdminColors.border),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: AdminColors.textSecondary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: accentColor, size: 16),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: GoogleFonts.outfit(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: AdminColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      subtext,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(fontSize: 11, color: AdminColors.textTertiary),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AdminColors.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      growth,
-                      style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w600, color: accentColor),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLiveCallItem(AdminCallLog log) {
-    final state = AdminStateService.instance;
-    Color typeColor;
-    IconData typeIcon;
-    String typeLabel;
-
-    switch (log.type) {
-      case CallType.incoming:
-        typeColor = AdminColors.success;
-        typeIcon = Icons.call_received_rounded;
-        typeLabel = 'Incoming';
-        break;
-      case CallType.outgoing:
-        typeColor = AdminColors.warning;
-        typeIcon = Icons.call_made_rounded;
-        typeLabel = 'Outgoing';
-        break;
-      case CallType.missed:
-        typeColor = AdminColors.error;
-        typeIcon = Icons.call_missed_rounded;
-        typeLabel = 'Missed';
-        break;
-      case CallType.rejected:
-        typeColor = Colors.purpleAccent;
-        typeIcon = Icons.phone_disabled_rounded;
-        typeLabel = 'Rejected';
-        break;
-    }
-
-    final durationStr = log.durationSeconds > 0
-        ? '${log.durationSeconds ~/ 60}m ${log.durationSeconds % 60}s'
-        : (log.type == CallType.missed ? 'Missed' : '0s');
-
-    final now = DateTime.now();
-    final isToday = log.timestamp.year == now.year && log.timestamp.month == now.month && log.timestamp.day == now.day;
-    final timeStr = isToday ? DateFormat('hh:mm a').format(log.timestamp) : DateFormat('MMM d, hh:mm a').format(log.timestamp);
-
     return InkWell(
-      onTap: () => state.setSection('calls'),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      hoverColor: AdminColors.surfaceElevated,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AdminColors.surfaceElevated.withValues(alpha: 0.5),
+          color: AdminColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AdminColors.border.withValues(alpha: 0.5)),
+          border: Border.all(color: AdminColors.border),
         ),
-        child: Row(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: typeColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Tooltip(message: typeLabel, child: Icon(typeIcon, color: typeColor, size: 16)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          log.clientName,
-                          style: GoogleFonts.inter(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AdminColors.textPrimary,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (log.clientNumber.isNotEmpty && log.clientNumber != log.clientName) ...[
-                        const SizedBox(width: 6),
-                        Text(
-                          '(${log.clientNumber})',
-                          style: GoogleFonts.inter(fontSize: 11, color: AdminColors.textTertiary),
-                        ),
-                      ],
-                    ],
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AdminColors.textSecondary,
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Text(
-                        'Agent: ${log.agentName}',
-                        style: GoogleFonts.inter(fontSize: 11, color: AdminColors.textSecondary),
-                      ),
-                      const SizedBox(width: 6),
-                      Text('•', style: GoogleFonts.inter(color: AdminColors.textTertiary)),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          log.orgName,
-                          style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: AdminColors.primaryLight),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                Icon(icon, color: AdminColors.textTertiary, size: 18),
+              ],
             ),
-            const SizedBox(width: 8),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  durationStr,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
+                  value,
+                  style: GoogleFonts.outfit(
+                    fontSize: 24,
                     fontWeight: FontWeight.w600,
                     color: AdminColors.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  timeStr,
-                  style: GoogleFonts.inter(fontSize: 10, color: AdminColors.textTertiary),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        subtext,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textTertiary),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isStatic ? AdminColors.warningSubtle : AdminColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isStatic ? AdminColors.warning.withValues(alpha: 0.35) : AdminColors.border,
+                        ),
+                      ),
+                      child: Text(
+                        badgeLabel,
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: isStatic ? AdminColors.warning : accentColor,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -551,92 +488,312 @@ class OverviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOrgRankItem(AdminOrganization org) {
-    final state = AdminStateService.instance;
-    final initial = org.name.trim().isNotEmpty ? org.name.trim().substring(0, 1).toUpperCase() : 'O';
-
-    return InkWell(
-      onTap: () => state.setSection('organizations'),
-      borderRadius: BorderRadius.circular(10),
-      hoverColor: AdminColors.surfaceElevated.withValues(alpha: 0.5),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: AdminColors.primary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AdminColors.primary.withValues(alpha: 0.3)),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initial,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AdminColors.primaryLight),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildBusinessesPanel(AdminStateService state) {
+    final businesses = state.organizations.take(6).toList();
+    return Container(
+      decoration: BoxDecoration(
+        color: AdminColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AdminColors.border),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
                 children: [
                   Text(
-                    org.name,
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
+                    'Businesses',
+                    style: GoogleFonts.outfit(
+                      fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: AdminColors.textPrimary,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
+                  const SizedBox(width: 8),
                   Text(
-                    '${org.activeEmployeesCount}/${org.employeeLimit} Agents • ${org.plan}',
-                    style: GoogleFonts.inter(fontSize: 11, color: AdminColors.textSecondary),
+                    '${state.totalOrganizations}',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: AdminColors.textTertiary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ],
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: AdminColors.primaryGlow,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                '${NumberFormat.compact().format(org.totalCallsSynced)} calls',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AdminColors.primaryLight,
+              TextButton(
+                onPressed: () => state.setSection('organizations'),
+                child: Text(
+                  'View all',
+                  style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: AdminColors.primaryLight),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (businesses.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text(
+                  'No businesses registered yet',
+                  style: GoogleFonts.inter(fontSize: 13, color: AdminColors.textTertiary),
+                ),
+              ),
+            )
+          else
+            ...businesses.map((org) {
+              final isActive = org.status == OrgStatus.active;
+              return InkWell(
+                onTap: () => state.setSection('organizations'),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: isActive ? AdminColors.success : AdminColors.warning,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              org.name,
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: AdminColors.textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              '${org.ownerName} • ${org.plan}',
+                              style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textTertiary),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${org.activeEmployeesCount}/${org.employeeLimit} licenses',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: AdminColors.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+        ],
       ),
     );
   }
 
-  Widget _buildTelemetryRow(String label, String value, Color color) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textSecondary)),
-        Row(
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 6),
-            Text(value, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: AdminColors.textPrimary)),
-          ],
-        ),
-      ],
+  Widget _buildSyncIssuesPanel(AdminStateService state, List<AdminDevice> syncIssueDevices) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AdminColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AdminColors.border),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Sync-Issue Devices',
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AdminColors.textPrimary,
+                ),
+              ),
+              TextButton(
+                onPressed: () => state.setSection('devices'),
+                child: Text(
+                  'View all',
+                  style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: AdminColors.primaryLight),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (syncIssueDevices.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle_outline_rounded, size: 16, color: AdminColors.success),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'All ${state.totalAgents} devices are syncing normally',
+                      style: GoogleFonts.inter(fontSize: 13, color: AdminColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...syncIssueDevices.take(4).map((dev) {
+              return InkWell(
+                onTap: () => state.setSection('devices'),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.sync_problem_outlined, size: 16, color: AdminColors.error),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              dev.agentName,
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: AdminColors.textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              '${dev.deviceModel} • ${dev.appVersion}',
+                              style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textTertiary),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        DateFormat('d MMM').format(dev.lastSyncAt),
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: AdminColors.textTertiary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+        ],
+      ),
     );
   }
+
+  Widget _buildStaticPartnersPreviewPanel() {
+    const staticPartners = [
+      {'name': 'RK Call', 'domain': 'crm.rkcall.in', 'businesses': '8 businesses', 'wallet': '₹42,000'},
+      {'name': 'Metro Dial', 'domain': 'app.metrodial.in', 'businesses': '5 businesses', 'wallet': '₹18,500'},
+      {'name': 'Apex Sales', 'domain': 'sales.apexcall.co', 'businesses': '3 businesses', 'wallet': '₹9,200'},
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AdminColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AdminColors.border),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'White-label Partners',
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AdminColors.textPrimary,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AdminColors.warningSubtle,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: AdminColors.warning.withValues(alpha: 0.35)),
+                ),
+                child: Text(
+                  'Static Preview',
+                  style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: AdminColors.warning),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Sample UI — live partners collection will be wired next',
+            style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textTertiary),
+          ),
+          const SizedBox(height: 12),
+          ...staticPartners.map((p) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p['name']!,
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AdminColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          '${p['domain']} • ${p['businesses']}',
+                          style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textTertiary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    p['wallet']!,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AdminColors.textSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  /* NOT NEEDED PER CLIENT BLUEPRINT: Old Overview helper widgets (kept commented)
+  Widget _buildLiveCallItem(AdminCallLog log) { ... }
+  Widget _buildOrgRankItem(AdminOrganization org) { ... }
+  Widget _buildTelemetryRow(String label, String value, Color color) { ... }
+  */
 }

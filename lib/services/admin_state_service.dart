@@ -634,6 +634,41 @@ class AdminStateService extends ChangeNotifier {
     }
   }
 
+  /// Super Admin Exclusive: Permanently removes a Department and its Department Head
+  Future<void> removeDepartment(String orgId, String connectCode) async {
+    _organizations.removeWhere((o) => o.id == orgId);
+    notifyListeners();
+
+    final fs = firestore;
+    if (fs != null) {
+      try {
+        final batch = fs.batch();
+        batch.delete(fs.collection('users').doc(orgId));
+        batch.delete(fs.collection('devices').doc(connectCode));
+        await batch.commit();
+        debugPrint('Successfully deleted department $orgId ($connectCode) from Firestore');
+      } catch (e) {
+        debugPrint('Error removing department from Firestore: $e');
+      }
+    }
+  }
+
+  /// Super Admin Exclusive: Permanently removes an Employee / Connected Device
+  Future<void> removeDevice(String deviceId) async {
+    _devices.removeWhere((d) => d.id == deviceId);
+    notifyListeners();
+
+    final fs = firestore;
+    if (fs != null) {
+      try {
+        await fs.collection('devices').doc(deviceId).delete();
+        debugPrint('Successfully deleted device/employee $deviceId from Firestore');
+      } catch (e) {
+        debugPrint('Error removing device from Firestore: $e');
+      }
+    }
+  }
+
   @override
   void dispose() {
     _usersSub?.cancel();

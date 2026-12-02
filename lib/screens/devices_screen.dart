@@ -15,6 +15,7 @@ class DevicesScreen extends StatefulWidget {
 class _DevicesScreenState extends State<DevicesScreen> {
   final _searchCtrl = TextEditingController();
   String _selectedOrgFilter = 'all';
+  String _selectedStatusFilter = 'all'; // all, online, sync_issue
 
   @override
   void dispose() {
@@ -25,6 +26,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AdminStateService.instance;
+    final now = DateTime.now();
 
     return ListenableBuilder(
       listenable: state,
@@ -33,6 +35,12 @@ class _DevicesScreenState extends State<DevicesScreen> {
         final list = state.devices.where((d) {
           if (_selectedOrgFilter != 'all' && d.organizationName != _selectedOrgFilter) {
             return false;
+          }
+          if (_selectedStatusFilter == 'online') {
+            if (d.status != DeviceStatus.online && d.status != DeviceStatus.syncing) return false;
+          } else if (_selectedStatusFilter == 'sync_issue') {
+            final isStale = now.difference(d.lastSyncAt).inHours >= 24;
+            if (d.status != DeviceStatus.offline && !isStale) return false;
           }
           if (query.isNotEmpty) {
             final mName = d.agentName.toLowerCase().contains(query);
@@ -60,16 +68,17 @@ class _DevicesScreenState extends State<DevicesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Telecallers & Device Fleet',
+                        'All Devices',
                         style: GoogleFonts.outfit(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
                           color: AdminColors.textPrimary,
+                          letterSpacing: -0.3,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Monitor all paired Android mobile phones, active work SIMs, APK versions, and live sync heartbeats.',
+                        'Monitor paired Android phones, app versions, last sync, and battery optimization warnings',
                         style: GoogleFonts.inter(fontSize: 13, color: AdminColors.textSecondary),
                       ),
                     ],
@@ -169,14 +178,38 @@ class _DevicesScreenState extends State<DevicesScreen> {
                           dropdownColor: AdminColors.surfaceElevated,
                           style: GoogleFonts.inter(color: AdminColors.textPrimary, fontSize: 13),
                           items: [
-                            const DropdownMenuItem(value: 'all', child: Text('All Organizations')),
+                            const DropdownMenuItem(value: 'all', child: Text('All Businesses')),
                             ...uniqueOrgs.map((o) => DropdownMenuItem(value: o, child: Text(o))),
                           ],
                           onChanged: (v) => setState(() => _selectedOrgFilter = v ?? 'all'),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
+
+                    // Status / Sync-Issue Filter Dropdown (Dynamic)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: AdminColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AdminColors.border),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedStatusFilter,
+                          dropdownColor: AdminColors.surfaceElevated,
+                          style: GoogleFonts.inter(color: AdminColors.textPrimary, fontSize: 13),
+                          items: const [
+                            DropdownMenuItem(value: 'all', child: Text('All Statuses')),
+                            DropdownMenuItem(value: 'online', child: Text('Online / Syncing')),
+                            DropdownMenuItem(value: 'sync_issue', child: Text('Sync Issues / Offline')),
+                          ],
+                          onChanged: (v) => setState(() => _selectedStatusFilter = v ?? 'all'),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
 
                     // Total Count Pill
                     Container(
@@ -234,13 +267,15 @@ class _DevicesScreenState extends State<DevicesScreen> {
                             headingRowColor: WidgetStateProperty.all(AdminColors.surfaceElevated),
                             columns: [
                               DataColumn(label: Text('AGENT & SIM NUMBER', style: _colHeaderStyle)),
-                              DataColumn(label: Text('ORGANIZATION', style: _colHeaderStyle)),
+                              DataColumn(label: Text('BUSINESS', style: _colHeaderStyle)),
                               DataColumn(label: Text('CONNECT CODE', style: _colHeaderStyle)),
                               DataColumn(label: Text('DEVICE HARDWARE', style: _colHeaderStyle)),
                               DataColumn(label: Text('APP VERSION', style: _colHeaderStyle)),
                               DataColumn(label: Text('STATUS', style: _colHeaderStyle)),
                               DataColumn(label: Text('LAST SYNC', style: _colHeaderStyle)),
+                              DataColumn(label: Text('BATTERY WARNING', style: _colHeaderStyle)),
                               DataColumn(label: Text('CALLS SYNCED', style: _colHeaderStyle)),
+                              DataColumn(label: Text('ACTION', style: _colHeaderStyle)),
                             ],
                             rows: list.map((dev) => _buildDeviceRow(context, dev)).toList(),
                           ),
@@ -417,6 +452,29 @@ class _DevicesScreenState extends State<DevicesScreen> {
           Text(syncTimeStr, style: GoogleFonts.inter(color: AdminColors.textSecondary, fontSize: 12)),
         ),
 
+        // Battery Optimization Warning (Static UI until app syncs battery flag)
+        DataCell(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AdminColors.warningSubtle,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: AdminColors.warning.withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.battery_alert_rounded, size: 12, color: AdminColors.warning),
+                const SizedBox(width: 4),
+                Text(
+                  'Check • Static',
+                  style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: AdminColors.warning),
+                ),
+              ],
+            ),
+          ),
+        ),
+
         // Calls Synced
         DataCell(
           Text(
@@ -424,7 +482,121 @@ class _DevicesScreenState extends State<DevicesScreen> {
             style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: AdminColors.textPrimary, fontSize: 12),
           ),
         ),
+
+        // Action: Super Admin Remove Employee
+        DataCell(
+          IconButton(
+            icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AdminColors.error),
+            tooltip: 'Remove Employee / Device (Super Admin Only)',
+            onPressed: () => _confirmDeleteDevice(context, dev),
+          ),
+        ),
       ],
+    );
+  }
+
+  void _confirmDeleteDevice(BuildContext context, AdminDevice dev) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AdminColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: AdminColors.border),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AdminColors.error.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.person_remove_rounded, color: AdminColors.error, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Remove Employee Device?',
+                style: GoogleFonts.outfit(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AdminColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RichText(
+              text: TextSpan(
+                style: GoogleFonts.inter(fontSize: 13, color: AdminColors.textSecondary, height: 1.4),
+                children: [
+                  const TextSpan(text: 'Are you sure you want to remove telecaller '),
+                  TextSpan(
+                    text: dev.agentName,
+                    style: TextStyle(fontWeight: FontWeight.bold, color: AdminColors.textPrimary),
+                  ),
+                  TextSpan(text: ' (${dev.phone}) from department '),
+                  TextSpan(
+                    text: dev.organizationName,
+                    style: TextStyle(fontWeight: FontWeight.bold, color: AdminColors.textPrimary),
+                  ),
+                  const TextSpan(text: '?\n\nTheir mobile device link will be revoked immediately.'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AdminColors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AdminColors.border),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.phone_android_rounded, size: 16, color: AdminColors.primaryLight),
+                  const SizedBox(width: 8),
+                  Text('${dev.deviceModel} • Connect Code: ${dev.connectCode}', style: GoogleFonts.sourceCodePro(fontSize: 11.5, color: AdminColors.textPrimary)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel', style: GoogleFonts.inter(color: AdminColors.textSecondary)),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await AdminStateService.instance.removeDevice(dev.id);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Employee "${dev.agentName}" removed successfully.'),
+                    backgroundColor: AdminColors.error,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.delete_forever_rounded, size: 16),
+            label: const Text('Remove Employee'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AdminColors.error,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

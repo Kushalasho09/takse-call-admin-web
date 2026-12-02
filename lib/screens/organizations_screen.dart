@@ -53,8 +53,8 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
               ),
               const SizedBox(width: 12),
               Text(
-                'Register New Department',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18, color: AdminColors.textPrimary),
+                'Register New Business',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 18, color: AdminColors.textPrimary),
               ),
             ],
           ),
@@ -66,25 +66,25 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Add an internal company department (e.g. Sales, Frontend, QA, Support) with an auto-generated Device Connect Code.',
+                    'Add a direct customer business with an auto-generated Device Connect Code',
                     style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textSecondary),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
 
-                  _buildDialogField('Department Name', nameCtrl, 'e.g. Sales Team, Frontend, QA'),
-                  const SizedBox(height: 14),
+                  _buildDialogField('Business Name', nameCtrl, 'e.g. Sharma Motors'),
+                  const SizedBox(height: 12),
 
-                  _buildDialogField('Department Head / Manager Name', ownerCtrl, 'e.g. Rajesh Kumar'),
-                  const SizedBox(height: 14),
+                  _buildDialogField('Owner Name', ownerCtrl, 'e.g. Rajesh Kumar'),
+                  const SizedBox(height: 12),
 
                   Row(
                     children: [
-                      Expanded(child: _buildDialogField('Manager Mobile Number', phoneCtrl, '+91 98765 43210')),
+                      Expanded(child: _buildDialogField('Owner Mobile Number', phoneCtrl, '+91 98765 43210')),
                       const SizedBox(width: 12),
-                      Expanded(child: _buildDialogField('Manager Email Address', emailCtrl, 'rajesh@company.in')),
+                      Expanded(child: _buildDialogField('Owner Email Address', emailCtrl, 'rajesh@company.in')),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
 
                   /*
                   // NOTE: Subscription plan selection is reserved for White-Label SaaS mode.
@@ -407,11 +407,11 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
         }).toList();
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header & Add Org Button
+              // Header & New Business Button
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -419,22 +419,24 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Company Departments',
+                        'Direct Businesses',
                         style: GoogleFonts.outfit(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
                           color: AdminColors.textPrimary,
+                          letterSpacing: -0.3,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Manage internal company departments, employee seat quotas, connect codes, and operational status.',
+                        'Manage direct customer businesses, licenses, and status',
                         style: GoogleFonts.inter(fontSize: 13, color: AdminColors.textSecondary),
                       ),
                     ],
                   ),
                   Row(
                     children: [
+                      /* NOT NEEDED PER CLIENT BLUEPRINT: Manual Sync Now button (kept commented)
                       OutlinedButton.icon(
                         onPressed: () async {
                           await state.refreshFromFirestore();
@@ -458,15 +460,17 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
+                      */
                       ElevatedButton.icon(
                         onPressed: () => _showAddOrgDialog(context),
-                        icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text('Add Department'),
+                        icon: const Icon(Icons.add_rounded, size: 16),
+                        label: Text('New Business', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AdminColors.primary,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                       ),
                     ],
@@ -479,7 +483,7 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
               Container(
                 decoration: BoxDecoration(
                   color: AdminColors.surface,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AdminColors.border),
                 ),
                 padding: const EdgeInsets.all(16),
@@ -493,7 +497,7 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                         onChanged: (_) => setState(() {}),
                         style: GoogleFonts.inter(fontSize: 13, color: AdminColors.textPrimary),
                         decoration: InputDecoration(
-                          hintText: 'Search department, head, connect code, or phone...',
+                          hintText: 'Search business, owner, connect code, or phone',
                           prefixIcon: Icon(Icons.search_rounded, color: AdminColors.textSecondary, size: 18),
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -506,14 +510,14 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
 
                     // Status Dropdown
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
                         color: AdminColors.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: AdminColors.border),
                       ),
                       child: DropdownButtonHideUnderline(
@@ -522,39 +526,37 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                           dropdownColor: AdminColors.surfaceElevated,
                           style: GoogleFonts.inter(color: AdminColors.textPrimary, fontSize: 13),
                           items: const [
-                            DropdownMenuItem(value: 'all', child: Text('All Statuses')),
-                            DropdownMenuItem(value: 'active', child: Text('Active Only')),
-                            DropdownMenuItem(value: 'trial', child: Text('Trial Accounts')),
+                            DropdownMenuItem(value: 'all', child: Text('All statuses')),
+                            DropdownMenuItem(value: 'active', child: Text('Active')),
+                            DropdownMenuItem(value: 'trial', child: Text('Trial')),
                             DropdownMenuItem(value: 'suspended', child: Text('Suspended')),
                           ],
                           onChanged: (v) => setState(() => _selectedStatusFilter = v ?? 'all'),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
 
-                    // Total Count Pill
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AdminColors.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '${list.length} Departments',
-                        style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: AdminColors.textSecondary),
+                    // Total Count
+                    Text(
+                      '${list.length} businesses',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AdminColors.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // Data Table or Empty State
               Container(
                 decoration: BoxDecoration(
                   color: AdminColors.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AdminColors.border),
                 ),
                 child: list.isEmpty
@@ -564,15 +566,15 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.business_outlined, size: 48, color: AdminColors.textTertiary.withValues(alpha: 0.5)),
+                              Icon(Icons.business_outlined, size: 40, color: AdminColors.textTertiary.withValues(alpha: 0.5)),
                               const SizedBox(height: 12),
                               Text(
-                                state.isLiveConnected ? 'No matching departments found.' : 'Loading live departments from Firestore...',
-                                style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AdminColors.textSecondary),
+                                state.isLiveConnected ? 'No matching businesses found' : 'Loading businesses...',
+                                style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: AdminColors.textSecondary),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 4),
                               Text(
-                                'Click "Sync Now" to refresh or "Add Department" to register a new department.',
+                                'Click New Business to add a direct customer',
                                 style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textTertiary),
                               ),
                             ],
@@ -580,7 +582,7 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                         ),
                       )
                     : ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(12),
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: DataTable(
@@ -593,14 +595,16 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                                   : AdminColors.surface,
                             ),
                             columns: [
-                              DataColumn(label: Text('DEPARTMENT & CODE', style: _colHeaderStyle)),
-                              DataColumn(label: Text('HEAD & CONTACT', style: _colHeaderStyle)),
-                              DataColumn(label: Text('SEAT QUOTA', style: _colHeaderStyle)),
-                              DataColumn(label: Text('LICENSE TIER', style: _colHeaderStyle)),
+                              DataColumn(label: Text('Business & Code', style: _colHeaderStyle)),
+                              DataColumn(label: Text('Owner & Contact', style: _colHeaderStyle)),
+                              DataColumn(label: Text('Licenses', style: _colHeaderStyle)),
+                              DataColumn(label: Text('Plan', style: _colHeaderStyle)),
+                              /* NOT NEEDED PER CLIENT BLUEPRINT: Calls Synced column (kept commented)
                               DataColumn(label: Text('CALLS SYNCED', style: _colHeaderStyle)),
-                              DataColumn(label: Text('STATUS', style: _colHeaderStyle)),
-                              DataColumn(label: Text('RENEWAL DATE', style: _colHeaderStyle)),
-                              DataColumn(label: Text('ACTIONS', style: _colHeaderStyle)),
+                              */
+                              DataColumn(label: Text('Status', style: _colHeaderStyle)),
+                              DataColumn(label: Text('Renewal Date', style: _colHeaderStyle)),
+                              DataColumn(label: Text('Actions', style: _colHeaderStyle)),
                             ],
                             rows: list.map((org) => _buildOrgRow(context, org)).toList(),
                           ),
@@ -779,13 +783,14 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
           ),
         ),
 
-        // Calls Synced
+        /* NOT NEEDED PER CLIENT BLUEPRINT: Calls Synced cell (kept commented)
         DataCell(
           Text(
             NumberFormat('#,###').format(org.totalCallsSynced),
             style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: AdminColors.textPrimary, fontSize: 13),
           ),
         ),
+        */
 
         // Status Pill
         DataCell(
@@ -818,14 +823,14 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
           ),
         ),
 
-        // Action Buttons
+        // Action Buttons (Blueprint: View, Edit/Extend Licenses, Suspend)
         DataCell(
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
                 icon: const Icon(Icons.tune_rounded, size: 16, color: AdminColors.primaryLight),
-                tooltip: 'Modify Limits & Plan',
+                tooltip: 'Edit & Extend Licenses',
                 onPressed: () => _showEditLimitDialog(context, org),
               ),
               IconButton(
@@ -834,26 +839,24 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
                   size: 16,
                   color: org.status == OrgStatus.active ? AdminColors.warning : AdminColors.success,
                 ),
-                tooltip: org.status == OrgStatus.active ? 'Suspend Account' : 'Reactivate Account',
+                tooltip: org.status == OrgStatus.active ? 'Suspend Business' : 'Activate Business',
                 onPressed: () => AdminStateService.instance.toggleOrgStatus(org.id),
               ),
+              /* NOT NEEDED PER CLIENT BLUEPRINT: Hard delete button (kept commented)
               IconButton(
-                icon: Icon(Icons.open_in_new_rounded, size: 16, color: AdminColors.textSecondary),
-                tooltip: 'Open Department Portal',
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Opening ${org.name} Department Portal session (Connect Code: ${org.connectCode}).'),
-                      backgroundColor: AdminColors.primaryDark,
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
+                icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AdminColors.error),
+                tooltip: 'Remove Department & Head (Super Admin Only)',
+                onPressed: () => _confirmDeleteDepartment(context, org),
               ),
+              */
             ],
           ),
         ),
       ],
     );
   }
+
+  /* NOT NEEDED PER CLIENT BLUEPRINT: Hard delete dialog (kept commented)
+  void _confirmDeleteDepartment(BuildContext context, AdminOrganization org) { ... }
+  */
 }

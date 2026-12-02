@@ -22,11 +22,152 @@ class _LeadManagementScreenState extends State<LeadManagementScreen> {
   String _selectedTimeFilter = 'all';
   int _currentPage = 0;
   static const int _pageSize = 15;
+  final Set<String> _selectedLeadIds = {};
 
   @override
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  void _showBulkAssignDialog(BuildContext context, AdminStateService state) {
+    if (_selectedLeadIds.isEmpty) return;
+
+    final allOrgs = state.organizations;
+    if (allOrgs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No company departments registered yet!')),
+      );
+      return;
+    }
+    String selectedOrgId = allOrgs.first.id;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setModalState) {
+          final selectedOrg = allOrgs.firstWhere(
+            (o) => o.id == selectedOrgId,
+            orElse: () => allOrgs.first,
+          );
+
+          return AlertDialog(
+            backgroundColor: AdminColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: AdminColors.border),
+            ),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AdminColors.primaryGlow,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.domain_rounded, color: AdminColors.primaryLight, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  'Send ${_selectedLeadIds.length} Selected Leads to Dept',
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16, color: AdminColors.textPrimary),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 440,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Assign ${_selectedLeadIds.length} leads directly to Department Head:',
+                    style: GoogleFonts.inter(fontSize: 12, color: AdminColors.textSecondary),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: selectedOrgId,
+                    dropdownColor: AdminColors.surfaceElevated,
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: AdminColors.surfaceSubtle,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AdminColors.border),
+                      ),
+                    ),
+                    items: allOrgs.map((o) {
+                      return DropdownMenuItem(
+                        value: o.id,
+                        child: Text('${o.name} (${o.connectCode})', style: GoogleFonts.inter(fontSize: 13, color: AdminColors.textPrimary)),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        setModalState(() => selectedOrgId = val);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF10B981)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Leads will only be visible to Department Head (${selectedOrg.name}) until the Dept Head distributes them to specific team members.',
+                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF10B981)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  final allocatedCount = _selectedLeadIds.length;
+                  await state.assignLeadsToOrganization(
+                    leadIds: _selectedLeadIds.toList(),
+                    orgId: selectedOrg.id,
+                    orgName: selectedOrg.name,
+                    connectCode: selectedOrg.connectCode,
+                  );
+                  setState(() => _selectedLeadIds.clear());
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('🎉 $allocatedCount leads successfully allocated to ${selectedOrg.name}!'),
+                        backgroundColor: const Color(0xFF059669),
+                      ),
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AdminColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+                child: Text('Assign ${_selectedLeadIds.length} Leads Now'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   void _showWebhookApiDialog(BuildContext context) {
@@ -1131,6 +1272,52 @@ function syncLeadsProcess(forceAll) {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          // Prominent Bulk Selection Action Toolbar (Visible directly above Table when leads are selected)
+                          if (_selectedLeadIds.isNotEmpty) ...[
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: AdminColors.primary.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: AdminColors.primary.withValues(alpha: 0.4)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AdminColors.primary,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      '${_selectedLeadIds.length} Leads Selected',
+                                      style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  ElevatedButton.icon(
+                                    onPressed: () => _showBulkAssignDialog(context, state),
+                                    icon: const Icon(Icons.domain_rounded, size: 16),
+                                    label: Text('Send ${_selectedLeadIds.length} Selected Leads to Department'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AdminColors.primary,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  TextButton.icon(
+                                    onPressed: () => setState(() => _selectedLeadIds.clear()),
+                                    icon: Icon(Icons.close_rounded, size: 16, color: AdminColors.textSecondary),
+                                    label: Text('Clear Selection', style: TextStyle(color: AdminColors.textSecondary)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+
                           ClipRRect(
                             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
                             child: SingleChildScrollView(
@@ -1138,6 +1325,16 @@ function syncLeadsProcess(forceAll) {
                               child: DataTable(
                                 horizontalMargin: 20,
                                 columnSpacing: 24,
+                                showCheckboxColumn: true,
+                                onSelectAll: (val) {
+                                  setState(() {
+                                    if (val == true) {
+                                      _selectedLeadIds.addAll(pageItems.map((l) => l.id));
+                                    } else {
+                                      _selectedLeadIds.removeAll(pageItems.map((l) => l.id));
+                                    }
+                                  });
+                                },
                                 headingRowColor: WidgetStateProperty.all(AdminColors.surfaceElevated),
                                 columns: [
                                   DataColumn(label: Text('LEAD NAME & PHONE', style: _colHeaderStyle)),
@@ -1255,8 +1452,19 @@ function syncLeadsProcess(forceAll) {
 
   DataRow _buildLeadRow(BuildContext context, AdminLead lead) {
     final isKycDone = lead.kycUpdated.toLowerCase() == 'completed' || lead.kycUpdated.toLowerCase() == 'verified';
+    final isSelected = _selectedLeadIds.contains(lead.id);
 
     return DataRow(
+      selected: isSelected,
+      onSelectChanged: (val) {
+        setState(() {
+          if (val == true) {
+            _selectedLeadIds.add(lead.id);
+          } else {
+            _selectedLeadIds.remove(lead.id);
+          }
+        });
+      },
       cells: [
         // Name & Phone
         DataCell(

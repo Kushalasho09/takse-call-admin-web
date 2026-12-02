@@ -908,6 +908,7 @@ class _LeadDistributionScreenState extends State<LeadDistributionScreen> {
               ElevatedButton(
                 onPressed: () async {
                   Navigator.pop(ctx);
+                  final allocatedCount = _selectedLeadIds.length;
                   await state.assignLeadsToOrganization(
                     leadIds: _selectedLeadIds.toList(),
                     orgId: selectedOrg.id,
@@ -917,7 +918,7 @@ class _LeadDistributionScreenState extends State<LeadDistributionScreen> {
                   setState(() => _selectedLeadIds.clear());
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${_selectedLeadIds.length} leads allocated to ${selectedOrg.name}!')),
+                      SnackBar(content: Text('$allocatedCount leads allocated to ${selectedOrg.name}!')),
                     );
                   }
                 },
@@ -2028,6 +2029,63 @@ class _LeadDistributionScreenState extends State<LeadDistributionScreen> {
           ),
         ),
         const SizedBox(height: 18),
+
+        // Prominent Bulk Selection Action Toolbar (Visible directly above Table when leads are selected)
+        if (_selectedLeadIds.isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AdminColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AdminColors.primary.withValues(alpha: 0.4)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AdminColors.primary,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${_selectedLeadIds.length} Leads Selected',
+                    style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                ElevatedButton.icon(
+                  onPressed: () => _showBulkAssignDialog(context, state),
+                  icon: const Icon(Icons.domain_rounded, size: 16),
+                  label: Text('Send ${_selectedLeadIds.length} Selected Leads to Department'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AdminColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton.icon(
+                  onPressed: () => _confirmBulkRevoke(context, state),
+                  icon: const Icon(Icons.undo_rounded, size: 16, color: Color(0xFFEF4444)),
+                  label: const Text('Revoke to Pending Pool', style: TextStyle(color: Color(0xFFEF4444))),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFFEF4444)),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () => setState(() => _selectedLeadIds.clear()),
+                  icon: Icon(Icons.close_rounded, size: 16, color: AdminColors.textSecondary),
+                  label: Text('Clear Selection', style: TextStyle(color: AdminColors.textSecondary)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
 
         // DataTable
         Container(

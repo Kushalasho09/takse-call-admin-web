@@ -46,7 +46,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       if (success) {
         widget.onLoginSuccess();
       } else {
-        setState(() => _errorMsg = 'Invalid Super Admin credentials. Verify email/password or click "Quick Fill Master Credentials" below.');
+        setState(() => _errorMsg = 'Invalid credentials. Check your email and password or use default credentials.');
       }
     }
   }
@@ -60,80 +60,40 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AdminColors.isDark;
+
     return Scaffold(
       backgroundColor: AdminColors.background,
       body: Stack(
         children: [
-          // Background ambient gradient glow
-          Positioned(
-            top: -120,
-            right: -120,
-            child: Container(
-              width: 500,
-              height: 500,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AdminColors.primary.withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -100,
-            left: -100,
-            child: Container(
-              width: 450,
-              height: 450,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AdminColors.accentCyan.withValues(alpha: 0.12),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           Positioned(
             top: 24,
-            right: 28,
+            right: 24,
             child: InkWell(
               onTap: () => AdminStateService.instance.toggleTheme(),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: AdminColors.surface,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AdminColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      AdminStateService.instance.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                      isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
                       size: 16,
-                      color: AdminStateService.instance.isDarkMode ? const Color(0xFFFBBF24) : const Color(0xFF2563EB),
+                      color: AdminColors.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      AdminStateService.instance.isDarkMode ? 'Dark Mode (App)' : 'Light Mode (Web)',
+                      isDark ? 'Dark mode' : 'Light mode',
                       style: GoogleFonts.inter(
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AdminColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                        color: AdminColors.textSecondary,
                       ),
                     ),
                   ],
@@ -144,77 +104,68 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
           Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+              padding: const EdgeInsets.all(24),
               child: Container(
-                width: 460,
+                width: 420,
                 decoration: BoxDecoration(
                   color: AdminColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AdminColors.border, width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.4),
-                      blurRadius: 40,
-                      offset: const Offset(0, 20),
-                    ),
-                    BoxShadow(
-                      color: AdminColors.primary.withValues(alpha: 0.08),
-                      blurRadius: 20,
-                      spreadRadius: -5,
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AdminColors.border),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                 ),
-                padding: const EdgeInsets.all(40),
+                padding: const EdgeInsets.all(32),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Brand Logo Emblem
+                    // Brand Logo Mark
                     Center(
                       child: Container(
-                        width: 88,
-                        height: 88,
-                        padding: const EdgeInsets.all(6),
+                        width: 64,
+                        height: 64,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: AdminColors.borderBright, width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AdminColors.primary.withValues(alpha: 0.35),
-                              blurRadius: 22,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AdminColors.border),
                         ),
                         child: TakseCallLogo.widget(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(8),
                           fit: BoxFit.contain,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
 
+                    // Brand Wordmark
                     Center(
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'TAKSE ',
+                            'Takse ',
                             style: GoogleFonts.outfit(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
                               color: AdminColors.textPrimary,
-                              letterSpacing: -0.5,
+                              letterSpacing: -0.3,
                             ),
                           ),
                           Text(
-                            'CALL',
+                            'Call',
                             style: GoogleFonts.outfit(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
                               color: const Color(0xFFDC2626),
-                              letterSpacing: -0.5,
+                              letterSpacing: -0.3,
                             ),
                           ),
                         ],
@@ -222,55 +173,42 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     ),
                     const SizedBox(height: 4),
                     Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AdminColors.primaryGlow,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AdminColors.primary.withValues(alpha: 0.5)),
-                            ),
-                            child: Text(
-                              'SUPER ADMIN CONSOLE',
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                                color: AdminColors.primaryLight,
-                              ),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'Super Admin Console',
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AdminColors.textPrimary,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Center(
                       child: Text(
-                        'Master control platform for organizations, devices & global call analytics.',
+                        'Manage organizations, devices, and call analytics',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.inter(
                           fontSize: 13,
+                          fontWeight: FontWeight.w400,
                           color: AdminColors.textSecondary,
                           height: 1.4,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
 
                     if (_errorMsg != null) ...[
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: AdminColors.errorSubtle,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AdminColors.error.withValues(alpha: 0.4)),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AdminColors.error.withValues(alpha: 0.35)),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline_rounded, color: AdminColors.error, size: 20),
-                            const SizedBox(width: 10),
+                            const Icon(Icons.error_outline_rounded, color: AdminColors.error, size: 18),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _errorMsg!,
@@ -284,15 +222,15 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                     ],
 
                     // Email Field
                     Text(
-                      'Admin Master Email',
+                      'Admin email',
                       style: GoogleFonts.inter(
                         fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         color: AdminColors.textPrimary,
                       ),
                     ),
@@ -302,20 +240,20 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       style: GoogleFonts.inter(color: AdminColors.textPrimary, fontSize: 14),
                       decoration: InputDecoration(
                         hintText: 'admin@taksecall.com',
-                        prefixIcon: Icon(Icons.alternate_email_rounded, color: AdminColors.textSecondary, size: 20),
+                        prefixIcon: Icon(Icons.alternate_email_rounded, color: AdminColors.textTertiary, size: 18),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
 
                     // Password Field
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Security Master Key',
+                          'Password',
                           style: GoogleFonts.inter(
                             fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: AdminColors.textPrimary,
                           ),
                         ),
@@ -323,17 +261,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           onTap: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Super Admin credentials managed via master root vault.'),
+                                content: const Text('Super Admin credentials are managed via the master vault'),
                                 backgroundColor: AdminColors.surfaceElevated,
                                 behavior: SnackBarBehavior.floating,
                               ),
                             );
                           },
                           child: Text(
-                            'Reset Token?',
+                            'Reset password',
                             style: GoogleFonts.inter(
                               fontSize: 12,
-                              color: AdminColors.primaryLight,
+                              color: AdminColors.textSecondary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -346,80 +284,77 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       obscureText: _obscurePassword,
                       style: GoogleFonts.inter(color: AdminColors.textPrimary, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: 'Enter security passkey',
-                        prefixIcon: Icon(Icons.lock_outline_rounded, color: AdminColors.textSecondary, size: 20),
+                        hintText: 'Enter password',
+                        prefixIcon: Icon(Icons.lock_outline_rounded, color: AdminColors.textTertiary, size: 18),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            color: AdminColors.textSecondary,
-                            size: 20,
+                            color: AdminColors.textTertiary,
+                            size: 18,
                           ),
                           onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    // Quick Fill Chip
-                    InkWell(
-                      onTap: _fillDefaultCredentials,
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: AdminColors.primaryGlow,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AdminColors.primary.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.key_rounded, size: 14, color: AdminColors.primaryLight),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Quick Fill: master.admin@taksecall.com / TakseAdmin@2026',
+                    const SizedBox(height: 12),
+
+                    // Quiet Quick Fill Link
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: InkWell(
+                        onTap: _fillDefaultCredentials,
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.key_outlined, size: 16, color: AdminColors.textSecondary),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Use default credentials',
                                 style: GoogleFonts.inter(
-                                  fontSize: 11,
-                                  color: AdminColors.primaryLight,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                  color: AdminColors.textSecondary,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
 
-                    // Remember Terminal Checkbox
+                    // Remember Session Checkbox
                     Row(
                       children: [
                         SizedBox(
-                          height: 24,
-                          width: 24,
+                          height: 20,
+                          width: 20,
                           child: Checkbox(
                             value: _rememberTerminal,
                             activeColor: AdminColors.primary,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                             side: BorderSide(color: AdminColors.borderBright),
                             onChanged: (v) => setState(() => _rememberTerminal = v ?? true),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Keep super-admin terminal authorized',
+                          'Keep me signed in',
                           style: GoogleFonts.inter(
-                            fontSize: 12,
+                            fontSize: 13,
                             color: AdminColors.textSecondary,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 24),
 
                     // Primary Sign In Button
                     SizedBox(
-                      height: 48,
+                      height: 44,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _handleLogin,
                         style: ElevatedButton.styleFrom(
@@ -427,60 +362,53 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         child: _isLoading
                             ? const SizedBox(
-                                height: 20,
-                                width: 20,
+                                height: 18,
+                                width: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   color: Colors.white,
                                 ),
                               )
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'Access Super Admin Console',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  const Icon(Icons.arrow_forward_rounded, size: 18),
-                                ],
+                            : Text(
+                                'Sign in',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 20),
 
-                    // Security Badges Footer
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AdminColors.surfaceSubtle.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AdminColors.border),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.verified_user_rounded, color: AdminColors.success, size: 16),
-                          const SizedBox(width: 8),
-                          Text(
-                            '256-Bit TLS • Internal Operations Node v2.17',
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              color: AdminColors.textTertiary,
-                              fontWeight: FontWeight.w500,
-                            ),
+                    // Quiet Signature Status Footer
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: AdminColors.success,
+                            shape: BoxShape.circle,
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Takse Call Operations • v2.17',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: AdminColors.textTertiary,
+                            fontWeight: FontWeight.w400,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

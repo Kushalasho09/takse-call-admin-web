@@ -153,14 +153,14 @@ class MainShell extends StatelessWidget {
                 ),
                 _buildSidebarNavItem(
                   id: 'organizations',
-                  label: 'Departments',
-                  icon: Icons.corporate_fare_rounded,
+                  label: 'Direct Businesses',
+                  icon: Icons.business_outlined,
                   badge: '${state.totalOrganizations}',
                   state: state,
                 ),
                 _buildSidebarNavItem(
                   id: 'devices',
-                  label: 'Telecallers & Devices',
+                  label: 'All Devices',
                   icon: Icons.phone_android_rounded,
                   badge: '${state.totalAgents}',
                   state: state,
@@ -343,16 +343,16 @@ class MainShell extends StatelessWidget {
   }
 
   Widget _buildTopHeader(BuildContext context, AdminStateService state) {
-    String title = 'Command Center';
+    String title = 'Dashboard';
     switch (state.selectedSection) {
       case 'overview':
-        title = 'System Overview';
+        title = 'Dashboard';
         break;
       case 'organizations':
-        title = 'Client Organizations';
+        title = 'Direct Businesses';
         break;
       case 'devices':
-        title = 'Telecallers & Device Fleet';
+        title = 'All Devices';
         break;
       case 'plans':
         title = 'Plans & Subscriptions';
@@ -373,7 +373,7 @@ class MainShell extends StatelessWidget {
 
     return Container(
       height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       color: AdminColors.surface,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -390,14 +390,14 @@ class MainShell extends StatelessWidget {
               ),
               Text(
                 title,
-                style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AdminColors.textPrimary),
+                style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: AdminColors.textPrimary),
               ),
             ],
           ),
 
           Row(
             children: [
-              // Firebase Live Sync Status Pill
+              /* NOT NEEDED PER CLIENT BLUEPRINT: Firebase Live pill (kept commented)
               InkWell(
                 onTap: () => state.refreshFromFirestore(),
                 borderRadius: BorderRadius.circular(8),
@@ -431,13 +431,14 @@ class MainShell extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
+              */
 
               // Light Mode / Dark Mode Theme Toggle
               InkWell(
                 onTap: () => state.toggleTheme(),
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: AdminColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
@@ -446,16 +447,16 @@ class MainShell extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        state.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                        size: 15,
-                        color: state.isDarkMode ? const Color(0xFFFBBF24) : const Color(0xFF2563EB),
+                        state.isDarkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                        size: 16,
+                        color: AdminColors.textSecondary,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Text(
-                        state.isDarkMode ? 'Dark (App)' : 'Light (Web)',
+                        state.isDarkMode ? 'Dark mode' : 'Light mode',
                         style: GoogleFonts.inter(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
                           color: AdminColors.textPrimary,
                         ),
                       ),
@@ -463,9 +464,9 @@ class MainShell extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
 
-              // Operational Status Pill
+              /* NOT NEEDED PER CLIENT BLUEPRINT: Cluster 99.98% SLA fake telemetry pill (kept commented)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
@@ -485,15 +486,16 @@ class MainShell extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 14),
+              */
 
               // Notification Bell
               IconButton(
-                icon: Icon(Icons.notifications_none_rounded, color: AdminColors.textSecondary, size: 20),
-                tooltip: 'Alerts & System Logs',
+                icon: Icon(Icons.notifications_none_rounded, color: AdminColors.textSecondary, size: 18),
+                tooltip: 'Notifications',
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: const Text('All system services running within nominal limits.'),
+                      content: const Text('No new notifications'),
                       backgroundColor: AdminColors.surfaceElevated,
                       behavior: SnackBarBehavior.floating,
                     ),
@@ -502,9 +504,9 @@ class MainShell extends StatelessWidget {
               ),
               const SizedBox(width: 8),
 
-              // Super Admin Profile Button
+              // Super Admin Profile
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: AdminColors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(8),
@@ -515,12 +517,12 @@ class MainShell extends StatelessWidget {
                     const CircleAvatar(
                       radius: 12,
                       backgroundColor: AdminColors.primary,
-                      child: Text('SA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white)),
+                      child: Text('SA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Master Admin',
-                      style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: AdminColors.textPrimary),
+                      'Super Admin',
+                      style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: AdminColors.textPrimary),
                     ),
                   ],
                 ),
